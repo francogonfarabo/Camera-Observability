@@ -172,10 +172,16 @@ h1{font-family:'Titillium Web',sans-serif;font-weight:700;font-size:23px;line-he
 /* the one notice on the page: what altitude you are at, and why the
    center picker upstairs is off. Dismissible — it is orientation, not a
    warning, so it should not be permanent furniture. */
-.notice{display:flex;align-items:center;gap:9px;background:var(--blue-tint);color:var(--blue-deep);
+.notice{display:flex;align-items:flex-start;gap:9px;background:var(--blue-tint);color:var(--blue-deep);
   border-radius:10px;padding:8px 8px 8px 12px;font-size:12.5px}
 .notice[hidden]{display:none}
-.notice svg{flex-shrink:0}
+/* Two lines now, so the icon sits on the first rather than between them. */
+.notice svg{flex-shrink:0;margin-top:1px}
+/* Permissions are per camera, not per center: an admin can be assigned a
+   center and still be kept from some of its cameras, which are then not
+   listed at all — not shown as locked. Nothing on the board can show what it
+   was never sent, so the notice has to say it. */
+.notice .sub{display:block;margin-top:2px;color:var(--blue-ink)}
 .notice p{flex:1;min-width:0}
 .notice b{font-weight:700}
 .notice .x{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:var(--blue-deep)}
@@ -977,6 +983,7 @@ select:focus{border-color:var(--blue);box-shadow:var(--focus)}
    is a full-screen sheet at z-index 80, and the card would open behind it. */
 .tip.hint{max-width:300px;z-index:90}
 .tip.hint em{margin-top:4px;line-height:1.45}
+.tip.states .foot{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink-3)}
 .tip b{display:block;font-size:12.5px;font-weight:700}
 .tip em{font-style:normal;color:var(--ink-3);display:block;margin-top:1px}
 .tip .row{display:flex;align-items:center;gap:6px;margin-top:5px;font-weight:600}
@@ -1199,7 +1206,8 @@ select:focus{border-color:var(--blue);box-shadow:var(--focus)}
 
           <div class="notice" id="notice">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.4"/></svg>
-            <p>You're seeing <b>all <span class="num" id="noticeN">74</span> centers assigned to you</b>.</p>
+            <p>You're seeing <b>all <span class="num" id="noticeN">74</span> centers assigned to you</b>.
+              <span class="sub">Only cameras you have access to are listed. Others at these centers may be restricted or hidden from you.</span></p>
             <button class="x" id="noticeX" aria-label="Dismiss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
           </div>
 
@@ -3934,7 +3942,10 @@ function showStatesTip(b){
     + row("attn", "Needs attention", "offline + degraded &gt; 0",
         "Something is wrong but not everything. Ungraded on purpose; the row below carries how much.")
     + row("ok", "All healthy", "offline = 0, degraded = 0",
-        "Nothing offline and nothing impaired.");
+        "Nothing offline and nothing impaired.")
+    /* Last, because it qualifies every rule above it: "every camera" means every
+       camera this admin can see. Same words as the notice at the top. */
+    + '<em class="foot">Only cameras you have access to are listed. Others at these centers may be restricted or hidden from you.</em>';
   placeTip(b);
 }
 
